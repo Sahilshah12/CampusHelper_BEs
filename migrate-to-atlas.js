@@ -9,9 +9,9 @@ const Test = require('./src/models/testModel');
 const Progress = require('./src/models/progressModel');
 const CompetitiveExam = require('./src/models/competitiveExamModel');
 
-// Local and Atlas connection strings
-const LOCAL_URI = 'mongodb://localhost:27017/campusHelper2';
-const ATLAS_URI = process.env.MONGODB_ATLAS_URI; // Add this to your .env file
+// Source and target connection strings
+const LOCAL_URI = process.env.MONGODB_LOCAL_URI || 'mongodb://localhost:27017/campusHelper2';
+const TARGET_URI = process.env.MONGODB_ATLAS_URI || process.env.MONGODB_URI;
 
 async function migrateData() {
     try {
@@ -43,13 +43,13 @@ async function migrateData() {
         await localConnection.close();
         console.log('✅ Local connection closed\n');
 
-        // Connect to MongoDB Atlas
-        console.log('📡 Connecting to MongoDB Atlas...');
-        if (!ATLAS_URI) {
-            throw new Error('❌ MONGODB_ATLAS_URI not found in .env file');
+        // Connect to target MongoDB (Atlas)
+        console.log('📡 Connecting to target MongoDB...');
+        if (!TARGET_URI) {
+            throw new Error('❌ Missing target URI. Set MONGODB_ATLAS_URI or MONGODB_URI in .env file');
         }
-        const atlasConnection = await mongoose.createConnection(ATLAS_URI);
-        console.log('✅ Connected to MongoDB Atlas\n');
+        const atlasConnection = await mongoose.createConnection(TARGET_URI);
+        console.log('✅ Connected to target MongoDB\n');
 
         // Clear existing data in Atlas (optional - comment out if you want to keep existing data)
         console.log('🗑️  Clearing existing data in Atlas...');
